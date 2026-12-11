@@ -11,7 +11,7 @@ const TABS = [
   { href: '/admin', label: 'Properties' },
   { href: '/admin/payments', label: 'Payments' },
   { href: '/admin/campaign', label: 'Campaign' },
-  { href: '/admin/admins', label: 'Admin users' },
+  { href: '/admin/admins', label: 'Admin users', superAdminOnly: true },
   { href: '/admin/settings', label: 'Settings' },
 ];
 
@@ -24,6 +24,7 @@ const roleLabel = (role: string) => (role === 'super_admin' ? 'Super admin' : 'A
 export default function AdminLayoutClient({ children, session }: { children: ReactNode; session: SessionPayload }) {
   const pathname = usePathname();
   const [signingOut, startSignOut] = useTransition();
+  const tabs = TABS.filter((t) => !t.superAdminOnly || session.role === 'super_admin');
   const first = session.adminName.split(' ')[0] || 'there';
 
   return (
@@ -60,7 +61,7 @@ export default function AdminLayoutClient({ children, session }: { children: Rea
 
             <nav aria-label="Admin" className="scrollbar-hide -mx-4 mt-10 overflow-x-auto border-t border-paper/15 px-4 sm:mx-0 sm:px-0">
               <ul className="flex gap-1">
-                {TABS.map((t) => {
+                {tabs.map((t) => {
                   const active = t.href === '/admin' ? pathname === '/admin' : pathname?.startsWith(t.href);
                   return (
                     <li key={t.href} className="shrink-0">
