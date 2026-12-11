@@ -95,8 +95,8 @@ export default function AdminUsersClient({ session }: { session: SessionPayload 
     }
   }
 
-  const inputClass = 'w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-charcoal text-sm placeholder:text-gray-300 focus:outline-none focus:border-brand transition-colors shadow-sm';
-  const labelClass = 'block text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 mb-2';
+  const inputClass = 'w-full border border-line bg-paper px-4 py-3 text-[15px] text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none';
+  const labelClass = 'mb-2 block text-sm font-medium text-ink';
 
   return (
     <div>
@@ -104,13 +104,13 @@ export default function AdminUsersClient({ session }: { session: SessionPayload 
       <div className="flex items-start justify-between mb-8">
         <div>
 
-          <h1 className="text-3xl font-bold text-charcoal">Admin Users</h1>
-          <p className="text-gray-500 text-sm mt-1">Manage who has access to this dashboard.</p>
+          <h2 className="text-3xl font-medium tracking-[-0.02em]">Admin Users</h2>
+          <p className="mt-3 text-muted">Manage who has access to this dashboard.</p>
         </div>
         {isSuperAdmin && (
           <button
             onClick={() => { setShowForm(true); setError(''); setSuccess(''); }}
-            className="flex items-center gap-2 bg-brand text-white px-4 sm:px-6 py-2 sm:py-3 rounded-[3px] font-bold text-xs sm:text-sm hover:bg-brand-hover transition-all whitespace-nowrap shadow-lg shadow-brand/20 active:scale-95"
+            className="flex items-center gap-2 bg-brand text-on-brand h-12 px-6 rounded-lg font-medium text-sm btn-fill btn-brand whitespace-nowrap"
           >
             <span className="text-lg leading-none">+</span> Add Admin
           </button>
@@ -119,20 +119,20 @@ export default function AdminUsersClient({ session }: { session: SessionPayload 
 
       {}
       {error && (
-        <div className="mb-6 bg-red-50 border border-red-100 rounded-xl px-4 py-3">
-          <p className="text-red-500 text-sm font-bold">{error}</p>
+        <div className="mb-6 bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3">
+          <p className="text-red-600 dark:text-red-400 text-sm font-medium">{error}</p>
         </div>
       )}
       {success && (
-        <div className="mb-6 bg-green-50 border border-green-100 rounded-xl px-4 py-3">
-          <p className="text-green-600 text-sm font-bold">{success}</p>
+        <div className="mb-6 bg-green-500/10 border border-green-500/30 rounded-xl px-4 py-3">
+          <p className="text-green-700 dark:text-green-400 text-sm font-medium">{success}</p>
         </div>
       )}
 
       {}
       {showForm && isSuperAdmin && (
-        <div className="bg-white border border-brand/20 rounded-2xl p-8 mb-8 shadow-xl">
-          <h2 className="text-charcoal font-bold mb-6 text-lg">Add New Admin</h2>
+        <div className="bg-paper border border-brand/20 rounded-xl p-5 sm:p-8 mb-8">
+          <h3 className="text-ink font-medium mb-6 text-lg">Add New Admin</h3>
           <form onSubmit={handleInvite} className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className={labelClass} htmlFor="au-name">Full Name</label>
@@ -159,7 +159,7 @@ export default function AdminUsersClient({ session }: { session: SessionPayload 
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-brand transition-colors p-1"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-brand transition-colors p-1"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -173,10 +173,10 @@ export default function AdminUsersClient({ session }: { session: SessionPayload 
               </select>
             </div>
             <div className="md:col-span-2 flex gap-4 mt-2">
-              <button type="button" onClick={() => setShowForm(false)} className="flex-1 border border-gray-200 text-gray-500 py-2 sm:py-2.5 rounded-[3px] font-bold text-xs sm:text-sm whitespace-nowrap hover:bg-gray-50 transition-all">
+              <button type="button" onClick={() => setShowForm(false)} className="flex-1 btn-fill btn-ink border border-line text-ink h-12 font-medium text-sm whitespace-nowrap">
                 Cancel
               </button>
-              <button type="submit" disabled={saving} className="flex-1 bg-brand text-white py-2 sm:py-2.5 rounded-[3px] font-bold text-xs sm:text-sm whitespace-nowrap hover:bg-brand-hover transition-all disabled:opacity-60 shadow-lg shadow-brand/10">
+              <button type="submit" disabled={saving} className="flex-1 bg-brand text-on-brand h-12 rounded-lg font-medium text-sm whitespace-nowrap btn-fill btn-brand disabled:opacity-60">
                 {saving ? 'Adding...' : 'Add Admin'}
               </button>
             </div>
@@ -185,37 +185,37 @@ export default function AdminUsersClient({ session }: { session: SessionPayload 
       )}
 
       {}
-      <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm">
+      <div className="bg-paper border border-line rounded-xl overflow-hidden">
         {loading ? (
-          <div className="text-center py-20 text-gray-400 text-sm italic">Loading personnel data...</div>
+          <div className="text-center py-20 text-muted text-sm italic">Loading personnel data...</div>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-50 bg-gray-50/50">
-                <th className="text-left px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-gray-400">Admin</th>
-                <th className="text-left px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-gray-400 hidden md:table-cell">Email</th>
+              <tr className="border-b border-line bg-panel">
+                <th className="text-left px-6 py-4 text-xs font-medium text-muted">Admin</th>
+                <th className="text-left px-6 py-4 text-xs font-medium text-muted hidden md:table-cell">Email</th>
                 {}
-                <th className="text-left px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-gray-400 hidden lg:table-cell">Added</th>
-                {isSuperAdmin && <th className="text-right px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-gray-400">Actions</th>}
+                <th className="text-left px-6 py-4 text-xs font-medium text-muted hidden lg:table-cell">Added</th>
+                {isSuperAdmin && <th className="text-right px-6 py-4 text-xs font-medium text-muted">Actions</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody className="divide-y divide-line">
               {admins.map((admin) => (
-                <tr key={admin.id} className="hover:bg-gray-50/30 transition-colors">
+                <tr key={admin.id} className="hover:bg-panel transition-colors">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-brand/10 flex items-center justify-center text-brand text-sm font-bold shrink-0">
+                      <div className="w-9 h-9 rounded-full bg-brand/10 flex items-center justify-center text-brand text-sm font-medium shrink-0">
                         {admin.name.charAt(0).toUpperCase()}
                       </div>
                       <div>
-                        <p className="font-bold text-charcoal">{admin.name}</p>
-                        {admin.id === session.adminId && <p className="text-[10px] text-brand font-normal uppercase tracking-widest">Current User</p>}
+                        <p className="font-medium text-ink">{admin.name}</p>
+                        {admin.id === session.adminId && <p className="text-xs text-brand font-normal">Current User</p>}
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-gray-500 hidden md:table-cell">{admin.email}</td>
+                  <td className="px-6 py-4 text-muted hidden md:table-cell">{admin.email}</td>
                   {}
-                  <td className="px-6 py-4 text-gray-400 text-xs hidden lg:table-cell">
+                  <td className="px-6 py-4 text-muted text-xs hidden lg:table-cell">
                     {new Date(admin.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                   </td>
                   {isSuperAdmin && (
@@ -224,7 +224,7 @@ export default function AdminUsersClient({ session }: { session: SessionPayload 
                         <button
                           onClick={() => handleDelete(admin.id, admin.name)}
                           disabled={deletingId === admin.id}
-                          className="px-3 py-1.5 rounded-[3px] text-xs font-bold text-red-500 hover:text-white hover:bg-red-600 transition-all border border-red-100 disabled:opacity-50"
+                          className="btn-fill h-9 rounded-lg border border-red-500/30 px-3 text-xs font-medium text-red-600 [--fill-bg:#dc2626] [--fill-fg:#fff] disabled:opacity-50 dark:text-red-400"
                         >
                           {deletingId === admin.id ? '...' : 'Remove'}
                         </button>
@@ -236,7 +236,7 @@ export default function AdminUsersClient({ session }: { session: SessionPayload 
             </tbody>
           </table>
         )}
-        <div className="border-t border-gray-50 px-6 py-3 text-xs text-gray-400 bg-gray-50/30 font-medium">
+        <div className="border-t border-line px-6 py-3 text-xs text-muted bg-panel font-medium">
           {admins.length} total administrator{admins.length !== 1 ? 's' : ''}
         </div>
       </div>

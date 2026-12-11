@@ -17,7 +17,7 @@ export default function FavouriteButton({ propertyId, title }: { propertyId: str
   const router = useRouter();
   const saved = me.savedIds.includes(propertyId);
 
-  if (!me.user) {
+  if (me.status === 'ready' && !me.user) {
     const next = `/campaign/${propertyId}`;
     return (
       <Link
@@ -34,6 +34,7 @@ export default function FavouriteButton({ propertyId, title }: { propertyId: str
   return (
     <button
       type="button"
+      disabled={me.status === 'loading'}
       onClick={async () => {
         await toggleSaved(propertyId, !saved);
         // On the account's Saved page, re-render so the list and count update.

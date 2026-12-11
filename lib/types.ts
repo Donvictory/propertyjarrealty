@@ -38,7 +38,10 @@ export interface Admin {
   id: string;
   name: string;
   email: string;
-  passwordHash: string;
+  /** Absent for admins who only sign in with Google. */
+  passwordHash?: string;
+  /** Google account id, pinned at the first Google sign-in. */
+  googleId?: string;
   role: 'super_admin' | 'admin';
   createdAt: string;
   sessionVersion: number; 

@@ -82,7 +82,7 @@ export const metadata: Metadata = {
  * Runs before first paint so the page never flashes the wrong theme: the visitor's saved choice
  * (see components/site/ThemeToggle.tsx), otherwise the system appearance. Admin pins itself to light in AppLayout.
  */
-const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('pjr-theme');document.documentElement.dataset.theme=s==='dark'||s==='light'?s:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){}})()`;
+const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('pjr-theme');document.documentElement.dataset.theme=s==='dark'?'dark':'light'}catch(e){}})()`;
 
 const organizationSchema = {
   '@context': 'https://schema.org',
@@ -117,7 +117,7 @@ export default function RootLayout({
 }>) {
   return (
     // suppressHydrationWarning: the theme script sets data-theme on <html> before React hydrates.
-    <html data-scroll-behavior="smooth" lang="en" suppressHydrationWarning className={`${instrumentSans.variable} ${archivo.variable} ${instrumentSans.className} h-full antialiased`}>
+    <html data-theme="light" data-scroll-behavior="smooth" lang="en" suppressHydrationWarning className={`${instrumentSans.variable} ${archivo.variable} ${instrumentSans.className} h-full antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

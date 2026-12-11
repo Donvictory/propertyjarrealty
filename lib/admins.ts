@@ -48,9 +48,21 @@ export async function getAllAdmins(): Promise<Omit<Admin, 'passwordHash'>[]> {
 
 export async function verifyAdminPassword(email: string, password: string): Promise<Admin | null> {
   const admin = await getAdminByEmail(email);
-  if (!admin) return null;
+  if (!admin?.passwordHash) return null;
   const valid = await bcrypt.compare(password, admin.passwordHash);
   return valid ? admin : null;
+}
+
+/**
+ * The admin this Google account belongs to, or null if it isn't on the admin list. The first sign-in is
+ * matched by verified email and pins the Google account id; after that the id has to match too.
+ */
+export async function verifyAdminGoogle(profile: { sub: string; email: string }): Promise<Admin | null> {
+  const admin = await getAdminByEmail(profile.email);
+  if (!admin) return null;
+  if (admin.googleId) return admin.googleId === profile.sub ? admin : null;
+  await requireDb().collection(ADMINS_COLLECTION).doc(admin.id).update({ googleId: profile.sub });
+  return { ...admin, googleId: profile.sub };
 }
 
 export async function createAdmin(data: {

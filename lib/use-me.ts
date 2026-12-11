@@ -37,6 +37,12 @@ export function refreshMe() {
   return inflight;
 }
 
+/** Forget who was signed in and ask again, e.g. right after signing in (a soft navigation keeps this store alive). */
+export function reloadMe() {
+  emit({ ...state, status: 'loading' });
+  return refreshMe();
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   if (state.status === 'loading' && !inflight) void refreshMe();

@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
 import Logo from './Logo';
-import { useMe } from '@/lib/use-me';
+import { reloadMe, useMe } from '@/lib/use-me';
 import { signOutAction } from '@/app/actions/account';
 import GetStarted, { GetStartedOptions } from './GetStarted';
 import QrShare from './QrShare';
@@ -25,6 +25,9 @@ export const NAV_LINKS = [
   { name: 'Contact', href: '/contact' },
 ];
 
+/** Screens whose forms sign the visitor in, then move on without a full page load. */
+const SIGNS_IN = ['/sign-in', '/reset-password'];
+
 function isActive(pathname: string | null, href: string) {
   if (!pathname) return false;
   // Every path starts with "/", so Home only matches exactly.
@@ -36,6 +39,15 @@ export default function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Leaving a sign-in screen: the visitor may be signed in now, so refresh the header and heart buttons.
+  const lastPath = useRef(pathname);
+  useEffect(() => {
+    const from = lastPath.current;
+    lastPath.current = pathname;
+    if (from && from !== pathname && SIGNS_IN.includes(from)) void reloadMe();
+  }, [pathname]);
+
   const closeMenu = useCallback(() => {
     setOpen(false);
     menuButtonRef.current?.focus();

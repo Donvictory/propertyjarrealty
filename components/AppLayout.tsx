@@ -13,14 +13,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith('/admin');
 
-  // Admin hasn't been designed for the dark theme: pin it to light whatever the visitor chose.
-  if (isAdmin) {
-    return (
-      <div data-theme="light" className="min-h-full">
-        {children}
-      </div>
-    );
-  }
+  // The admin console brings its own header (components/admin/AdminHeader) and has no footer or chat.
+  if (isAdmin) return <>{children}</>;
 
   const showFooter = !NO_FOOTER.includes(pathname ?? '');
 

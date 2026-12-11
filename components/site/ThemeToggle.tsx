@@ -1,20 +1,11 @@
 'use client';
 
-import { useEffect, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { Moon, Sun } from 'lucide-react';
 
 type Theme = 'light' | 'dark';
 
 const THEME_KEY = 'pjr-theme';
-
-function savedTheme(): Theme | null {
-  try {
-    const v = localStorage.getItem(THEME_KEY);
-    return v === 'dark' || v === 'light' ? v : null;
-  } catch {
-    return null;
-  }
-}
 
 /** The theme lives on <html data-theme> (set before paint in app/layout.tsx); this just watches it. */
 function subscribe(onChange: () => void) {
@@ -27,21 +18,10 @@ const getTheme = (): Theme => (document.documentElement.dataset.theme === 'dark'
 const getServerTheme = () => null;
 
 /**
- * Light / dark switch. The page starts on the system appearance and keeps following it until the visitor
- * picks one here; that choice is remembered on this device.
+ * Light / dark switch. The site starts light; a visitor who picks dark here keeps it on this device.
  */
 export default function ThemeToggle({ className = '' }: { className?: string }) {
   const theme = useSyncExternalStore(subscribe, getTheme, getServerTheme);
-
-  // Follow live system changes while the visitor hasn't chosen.
-  useEffect(() => {
-    const media = matchMedia('(prefers-color-scheme: dark)');
-    const onSystemChange = (e: MediaQueryListEvent) => {
-      if (!savedTheme()) document.documentElement.dataset.theme = e.matches ? 'dark' : 'light';
-    };
-    media.addEventListener('change', onSystemChange);
-    return () => media.removeEventListener('change', onSystemChange);
-  }, []);
 
   const toggle = () => {
     const next: Theme = getTheme() === 'dark' ? 'light' : 'dark';

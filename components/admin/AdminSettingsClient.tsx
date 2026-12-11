@@ -30,21 +30,20 @@ export default function AdminSettingsClient() {
     }
   }
 
-  const inputClass = 'w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-charcoal text-sm placeholder:text-gray-300 focus:outline-none focus:border-brand transition-colors shadow-sm pr-12';
-  const labelClass = 'block text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 mb-2';
+  const inputClass = 'w-full border border-line bg-paper px-4 py-3 pr-12 text-[15px] text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none';
+  const labelClass = 'mb-2 block text-sm font-medium text-ink';
 
   return (
     <div className="max-w-2xl">
       <div className="mb-10">
-        <p className="text-gray-400 text-xs uppercase tracking-widest font-bold mb-1">Account Management</p>
-        <h1 className="text-3xl font-bold text-charcoal">Settings</h1>
-        <p className="text-gray-500 text-sm mt-1">Manage your administrative security and preferences.</p>
+        <h2 className="text-3xl font-medium tracking-[-0.02em]">Settings</h2>
+        <p className="mt-3 text-muted">Manage your administrative security and preferences.</p>
       </div>
 
       <div className="space-y-8">
         {}
-        <div className="bg-white border border-gray-100 rounded-2xl p-8 shadow-sm">
-          <h2 className="text-lg font-bold text-charcoal mb-6">Security & Password</h2>
+        <div className="bg-paper border border-line rounded-xl p-5 sm:p-8">
+          <h3 className="text-lg font-medium text-ink mb-6">Security & Password</h3>
           
           <form onSubmit={handlePasswordChange} className="space-y-6">
             <div>
@@ -61,7 +60,7 @@ export default function AdminSettingsClient() {
                 <button
                   type="button"
                   onClick={() => setShowCurrent(!showCurrent)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-brand transition-colors p-1"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-brand transition-colors p-1"
                 >
                   {showCurrent ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -84,7 +83,7 @@ export default function AdminSettingsClient() {
                   <button
                     type="button"
                     onClick={() => setShowNew(!showNew)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-brand transition-colors p-1"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-brand transition-colors p-1"
                   >
                     {showNew ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
@@ -105,7 +104,7 @@ export default function AdminSettingsClient() {
                   <button
                     type="button"
                     onClick={() => setShowConfirm(!showConfirm)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-brand transition-colors p-1"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-brand transition-colors p-1"
                   >
                     {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
@@ -114,20 +113,20 @@ export default function AdminSettingsClient() {
             </div>
 
             {error && (
-              <div className="bg-red-50 border border-red-100 rounded-xl px-4 py-3">
-                <p className="text-red-500 text-sm font-bold">{error}</p>
+              <div className="bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3">
+                <p className="text-red-600 dark:text-red-400 text-sm font-medium">{error}</p>
               </div>
             )}
             {success && (
-              <div className="bg-green-50 border border-green-100 rounded-xl px-4 py-3">
-                <p className="text-green-600 text-sm font-bold">{success}</p>
+              <div className="bg-green-500/10 border border-green-500/30 rounded-xl px-4 py-3">
+                <p className="text-green-700 dark:text-green-400 text-sm font-medium">{success}</p>
               </div>
             )}
 
             <button 
               type="submit" 
               disabled={loading}
-              className="bg-brand text-white px-6 sm:px-8 py-2.5 sm:py-3.5 rounded-[3px] font-bold text-xs sm:text-sm whitespace-nowrap hover:bg-brand-hover transition-all shadow-lg shadow-brand/20 disabled:opacity-60 active:scale-95"
+              className="bg-brand text-on-brand h-12 px-8 rounded-lg font-medium text-sm whitespace-nowrap btn-fill btn-brand disabled:opacity-60"
             >
               {loading ? 'Updating...' : 'Update Password'}
             </button>
@@ -135,14 +134,14 @@ export default function AdminSettingsClient() {
         </div>
 
         {}
-        <div className="bg-white border border-gray-100 rounded-2xl p-8 shadow-sm">
-          <h2 className="text-lg font-bold text-charcoal mb-4">Account Information</h2>
-          <p className="text-gray-400 text-xs mb-6">Your profile details are managed by the System Administrator.</p>
+        <div className="bg-paper border border-line rounded-xl p-5 sm:p-8">
+          <h3 className="text-lg font-medium text-ink mb-4">Account Information</h3>
+          <p className="text-muted text-xs mb-6">Your profile details are managed by the System Administrator.</p>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div>
               <p className={labelClass}>System Access Level</p>
-              <p className="text-charcoal font-bold text-sm bg-gray-50 px-4 py-3 rounded-xl border border-gray-100 inline-block">
+              <p className="text-ink font-medium text-sm bg-panel px-4 py-3 rounded-xl border border-line inline-block">
                 Authorized Administrator
               </p>
             </div>

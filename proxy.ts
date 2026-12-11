@@ -132,12 +132,7 @@ export async function proxy(request: NextRequest) {
   if (pathname.startsWith(PROTECTED_PREFIX)) {
     
     if (pathname.startsWith(LOGIN_PAGE)) {
-      const token = request.cookies.get(COOKIE_NAME)?.value;
-      const session = await decrypt(token);
-      
-      if (session) {
-        return NextResponse.redirect(new URL('/admin', request.url));
-      }
+      // No redirect for an existing cookie: it may belong to a removed admin, whom /admin would send straight back here.
       return NextResponse.next();
     }
 

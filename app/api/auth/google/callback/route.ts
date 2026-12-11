@@ -12,10 +12,12 @@ import {
   type UserRecord,
 } from '@/lib/users';
 import { createUserSession, safeNext } from '@/lib/user-session';
+import { verifyAdminGoogle } from '@/lib/admins';
+import { createSession } from '@/lib/session';
 import { REF_COOKIE } from '@/lib/referral-cookie';
 
-function fail(req: NextRequest) {
-  const res = NextResponse.redirect(new URL('/sign-in?notice=google-failed', req.nextUrl));
+function fail(req: NextRequest, to = '/sign-in?notice=google-failed') {
+  const res = NextResponse.redirect(new URL(to, req.nextUrl));
   res.cookies.delete({ name: OAUTH_COOKIE, path: '/api/auth/google' });
   return res;
 }
@@ -26,19 +28,45 @@ function sameState(a: string, b: string) {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
+/** Admin console: only Google accounts on the admin list get in, and no customer account is created. */
+async function adminSignIn(req: NextRequest, code: string) {
+  try {
+    const profile = await exchangeGoogleCode(req.nextUrl.origin, code);
+    const admin = profile.emailVerified ? await verifyAdminGoogle(profile) : null;
+    if (!admin) return fail(req, '/admin/login?notice=google-denied');
+    await createSession({
+      adminId: admin.id,
+      adminEmail: admin.email,
+      adminName: admin.name,
+      role: admin.role,
+      sessionVersion: admin.sessionVersion ?? 1,
+    });
+  } catch (err) {
+    console.error('[google admin callback]', err);
+    return fail(req, '/admin/login?notice=google-failed');
+  }
+  const res = NextResponse.redirect(new URL('/admin', req.nextUrl));
+  res.cookies.delete({ name: OAUTH_COOKIE, path: '/api/auth/google' });
+  return res;
+}
+
 /** Google sends the user back here. Find or create the account, sign in, return to where they started. */
 export async function GET(req: NextRequest) {
   if (!googleConfigured()) return fail(req);
 
-  let stored: { state?: string; next?: string; save?: string; role?: string } = {};
+  let stored: { state?: string; next?: string; save?: string; role?: string; admin?: boolean } = {};
   try {
     stored = JSON.parse(req.cookies.get(OAUTH_COOKIE)?.value ?? '{}');
   } catch {
     return fail(req);
   }
+  const admin = stored.admin === true;
+  const failed = admin ? '/admin/login?notice=google-failed' : undefined;
   const state = req.nextUrl.searchParams.get('state') ?? '';
   const code = req.nextUrl.searchParams.get('code');
-  if (!code || !stored.state || !sameState(state, stored.state)) return fail(req);
+  if (!code || !stored.state || !sameState(state, stored.state)) return fail(req, failed);
+
+  if (admin) return adminSignIn(req, code);
 
   let user: UserRecord | null;
   let usedReferral = false;

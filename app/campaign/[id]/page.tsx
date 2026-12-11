@@ -15,6 +15,7 @@ import {
 } from '@/lib/property-display';
 import Gallery from '@/components/property/detail/Gallery';
 import BrochureDialog from '@/components/property/detail/BrochureDialog';
+import SavePropertyButton from '@/components/property/SavePropertyButton';
 import Reveal from '@/components/motion/Reveal';
 import { SHARE_IMAGES } from '@/lib/share-image';
 
@@ -133,7 +134,6 @@ export default async function PropertyDetailPage({ params }: PageProps) {
   const [h1, h2] = headlineFor(cats);
   const firstOption = p.pricingOptions?.[0];
   const enquiryHref = whatsappLink(p, isShortlet);
-  const savePath = `/campaign/${p.id}`;
   const lists = [
     { title: 'Highlights', items: p.highlights },
     { title: 'Location advantages', items: p.locationAdvantages },
@@ -165,12 +165,7 @@ export default async function PropertyDetailPage({ params }: PageProps) {
             {[card.location, card.kind, p.tag].filter(Boolean).join(' · ')}
           </p>
         </div>
-        <Link
-          href={`/sign-in?next=${encodeURIComponent(savePath)}&save=${encodeURIComponent(p.id)}`}
-          className="inline-flex h-11 shrink-0 items-center self-start border border-line px-5 text-sm font-medium btn-fill btn-ink sm:w-52 sm:self-auto"
-        >
-          Save property
-        </Link>
+        <SavePropertyButton propertyId={p.id} />
       </header>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[1.75fr_1fr] lg:gap-10">

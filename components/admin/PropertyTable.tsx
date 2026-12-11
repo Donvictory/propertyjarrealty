@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { Property } from '@/lib/types';
+import { Plus, Search } from 'lucide-react';
 import PropertyModal from './PropertyModal';
 
 interface PropertyTableProps {
@@ -20,25 +21,11 @@ export default function PropertyTable({ initialProperties }: PropertyTableProps)
 
   
   const stats = [
-    { label: 'Total Properties', value: properties.length, icon: '🏠', color: 'brand' },
-    { label: 'Active Listings', value: properties.filter((p) => p.tag !== 'Sold').length, icon: '✅', color: 'green' },
-    { label: 'Sold', value: properties.filter((p) => p.tag === 'Sold').length, icon: '🔑', color: 'gray' },
-    { label: 'Featured', value: properties.filter((p) => ['Exclusive', 'Featured', 'New Listing'].includes(p.tag ?? '')).length, icon: '⭐', color: 'yellow' },
+    { label: 'Total properties', value: properties.length },
+    { label: 'Active listings', value: properties.filter((p) => p.tag !== 'Sold').length },
+    { label: 'Sold', value: properties.filter((p) => p.tag === 'Sold').length },
+    { label: 'Featured', value: properties.filter((p) => ['Exclusive', 'Featured', 'New Listing'].includes(p.tag ?? '')).length },
   ];
-
-  const colorMap: Record<string, string> = {
-    brand: 'text-brand',
-    green: 'text-green-500',
-    gray: 'text-gray-400',
-    yellow: 'text-yellow-500',
-  };
-
-  const bgMap: Record<string, string> = {
-    brand: 'bg-brand/5 border-brand/20',
-    green: 'bg-green-50 border-green-100',
-    gray: 'bg-gray-50 border-gray-100',
-    yellow: 'bg-yellow-50 border-yellow-100',
-  };
 
   const filtered = properties.filter(
     (p) =>
@@ -101,90 +88,83 @@ export default function PropertyTable({ initialProperties }: PropertyTableProps)
     }
   }
 
-  const TAG_COLORS: Record<string, string> = {
-    Exclusive: 'bg-purple-50 text-purple-700 border-purple-200',
-    'New Listing': 'bg-green-50 text-green-700 border-green-200',
-    Featured: 'bg-blue-50 text-blue-700 border-blue-200',
-    Sold: 'bg-gray-100 text-gray-600 border-gray-200',
-    'Hot Deal': 'bg-orange-50 text-orange-700 border-orange-200',
-  };
+  // Quiet outline pills; "Sold" recedes, everything else carries the brand colour.
+  const tagClass = (tag: string) => (tag === 'Sold' ? 'border-line text-muted' : 'border-brand/40 text-brand');
 
   return (
     <>
       {}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-        {stats.map((stat) => (
-          <div key={stat.label} className={`border rounded-2xl p-5 shadow-sm transition-all ${bgMap[stat.color]}`}>
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-gray-400 text-[10px] uppercase tracking-widest font-bold">{stat.label}</p>
-              <span className="text-xl">{stat.icon}</span>
-            </div>
-            <p className={`text-4xl font-bold ${colorMap[stat.color]}`}>{stat.value}</p>
+      <dl className="mb-12 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {stats.map((stat, i) => (
+          <div key={stat.label} className="rounded-xl border border-line bg-panel p-5 lg:p-6">
+            <dt className="text-sm text-muted">{stat.label}</dt>
+            <dd className={`font-display mt-3 text-4xl tabular-nums lg:text-5xl ${i === 0 ? 'text-brand' : 'text-ink'}`}>{stat.value}</dd>
           </div>
         ))}
-      </div>
+      </dl>
 
       {}
       <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center mb-6">
         <div className="relative flex-1 max-w-sm">
-          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
+          <Search aria-hidden size={18} strokeWidth={1.5} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
           <input
-            type="text"
+            type="search"
+            aria-label="Search properties"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
               setCurrentPage(1);
             }}
             placeholder="Search properties..."
-            className="w-full bg-white border border-gray-200 rounded-xl pl-10 pr-4 py-2.5 text-charcoal text-sm placeholder:text-gray-400 focus:outline-none focus:border-brand transition-colors shadow-sm"
+            className="h-12 w-full border border-line bg-paper pl-11 pr-4 text-[15px] text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none"
           />
         </div>
         <button
           onClick={openAdd}
-          className="flex items-center gap-2 bg-brand text-white px-4 sm:px-5 py-2 sm:py-2.5 rounded-[3px] font-bold text-xs sm:text-sm hover:bg-brand-hover transition-all whitespace-nowrap shadow-md active:scale-95"
+          className="btn-fill btn-brand inline-flex h-12 items-center gap-2 whitespace-nowrap bg-brand px-6 text-sm font-medium text-on-brand"
         >
-          <span className="text-base leading-none">+</span> Add Property
+          <Plus aria-hidden size={18} strokeWidth={1.75} /> Add property
         </button>
       </div>
 
       {}
-      <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-line">
         <div className="overflow-x-auto scrollbar-hide">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-50 bg-gray-50/50">
-                <th className="text-left px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-gray-400">Property</th>
-                <th className="text-left px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-gray-400 hidden md:table-cell">Location</th>
-                <th className="text-left px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-gray-400 hidden lg:table-cell">Price</th>
-                <th className="text-left px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-gray-400 hidden lg:table-cell">Details</th>
-                <th className="text-left px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-gray-400">Tag</th>
-                <th className="text-right px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-gray-400">Actions</th>
+              <tr className="border-b border-line bg-panel">
+                <th className="text-left px-6 py-4 text-xs font-medium text-muted">Property</th>
+                <th className="text-left px-6 py-4 text-xs font-medium text-muted hidden md:table-cell">Location</th>
+                <th className="text-left px-6 py-4 text-xs font-medium text-muted hidden lg:table-cell">Price</th>
+                <th className="text-left px-6 py-4 text-xs font-medium text-muted hidden lg:table-cell">Details</th>
+                <th className="text-left px-6 py-4 text-xs font-medium text-muted">Tag</th>
+                <th className="text-right px-6 py-4 text-xs font-medium text-muted">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody className="divide-y divide-line">
               {totalFiltered === 0 && (
                 <tr>
-                  <td colSpan={6} className="text-center py-16 text-gray-400 text-sm">
+                  <td colSpan={6} className="text-center py-16 text-muted text-sm">
                     {search ? 'No properties match your search.' : 'No properties yet. Add one above.'}
                   </td>
                 </tr>
               )}
               {paginated.map((p) => (
-                <tr key={p.id} className="hover:bg-gray-50/50 transition-colors group">
+                <tr key={p.id} className="hover:bg-panel transition-colors group">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 border border-gray-100">
-                        <img src={p.image} alt={p.title} className="w-full h-full object-cover" />
+                      <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg bg-panel">
+                        <img src={p.image} alt="" className="h-full w-full rounded-none object-cover" />
                       </div>
                       <div>
-                        <p className="font-bold text-charcoal leading-tight">{p.title}</p>
-                        <p className="text-gray-400 text-xs mt-0.5">{p.type}</p>
+                        <p className="font-medium text-ink leading-tight">{p.title}</p>
+                        <p className="text-muted text-xs mt-0.5">{p.type}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-gray-500 hidden md:table-cell">{p.location}</td>
-                  <td className="px-6 py-4 text-charcoal font-bold hidden lg:table-cell">{p.price}</td>
-                  <td className="px-6 py-4 text-gray-400 text-xs hidden lg:table-cell">
+                  <td className="px-6 py-4 text-muted hidden md:table-cell">{p.location}</td>
+                  <td className="px-6 py-4 text-ink font-medium hidden lg:table-cell">{p.price}</td>
+                  <td className="px-6 py-4 text-muted text-xs hidden lg:table-cell">
                     {[
                       p.beds ? `${p.beds}bd` : null,
                       p.baths ? `${p.baths}ba` : null,
@@ -193,25 +173,25 @@ export default function PropertyTable({ initialProperties }: PropertyTableProps)
                   </td>
                   <td className="px-6 py-4">
                     {p.tag ? (
-                      <span className={`inline-block px-2.5 py-1 rounded-[3px] text-[10px] font-bold uppercase tracking-widest border ${TAG_COLORS[p.tag] ?? 'bg-gray-100 text-gray-600 border-gray-200'}`}>
+                      <span className={`inline-block whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium ${tagClass(p.tag)}`}>
                         {p.tag}
                       </span>
                     ) : (
-                      <span className="text-gray-300 text-xs">—</span>
+                      <span className="text-muted text-xs">—</span>
                     )}
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={() => openEdit(p)}
-                        className="px-3 py-1.5 rounded-[3px] text-xs font-bold text-gray-500 hover:text-charcoal hover:bg-gray-100 transition-all border border-gray-100"
+                        className="btn-fill btn-ink h-9 rounded-lg border border-line px-3 text-xs font-medium text-ink"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => setDeletingProperty(p)}
                         disabled={deletingId === p.id}
-                        className="px-3 py-1.5 rounded-[3px] text-xs font-bold text-red-500 hover:text-white hover:bg-red-600 transition-all border border-red-100 disabled:opacity-50"
+                        className="btn-fill h-9 rounded-lg border border-red-500/30 px-3 text-xs font-medium text-red-600 [--fill-bg:#dc2626] [--fill-fg:#fff] disabled:opacity-50 dark:text-red-400"
                       >
                         {deletingId === p.id ? '...' : 'Delete'}
                       </button>
@@ -223,12 +203,11 @@ export default function PropertyTable({ initialProperties }: PropertyTableProps)
           </table>
         </div>
 
-        {/* Footer with Premium Pagination */}
-        <div className="border-t border-gray-50 px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50/30">
-          <p className="text-xs text-gray-500 font-medium">
-            Showing <span className="font-semibold text-charcoal">{startIdx}</span> to{" "}
-            <span className="font-semibold text-charcoal">{endIdx}</span> of{" "}
-            <span className="font-semibold text-charcoal">{totalFiltered}</span> properties
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-line px-6 py-4 sm:flex-row">
+          <p className="text-xs text-muted font-medium">
+            Showing <span className="font-semibold text-ink">{startIdx}</span> to{" "}
+            <span className="font-semibold text-ink">{endIdx}</span> of{" "}
+            <span className="font-semibold text-ink">{totalFiltered}</span> properties
           </p>
 
           {totalPages > 1 && (
@@ -236,7 +215,7 @@ export default function PropertyTable({ initialProperties }: PropertyTableProps)
               <button
                 onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
                 disabled={displayPage === 1}
-                className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-40 disabled:hover:bg-transparent transition-colors text-gray-500"
+                className="btn-fill btn-ink flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink disabled:opacity-40"
                 aria-label="Previous page"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -248,10 +227,10 @@ export default function PropertyTable({ initialProperties }: PropertyTableProps)
                 <button
                   key={page}
                   onClick={() => setCurrentPage(page)}
-                  className={`min-w-[36px] h-9 px-3 rounded-lg text-xs font-bold transition-all ${
+                  className={`min-w-[36px] h-9 px-3 rounded-lg text-xs font-medium transition-all ${
                     displayPage === page
-                      ? 'bg-brand text-white shadow-md shadow-brand/20'
-                      : 'border border-gray-200 text-gray-500 hover:bg-gray-50'
+                      ? 'bg-brand text-on-brand'
+                      : 'btn-fill btn-ink border border-line text-ink'
                   }`}
                 >
                   {page}
@@ -261,7 +240,7 @@ export default function PropertyTable({ initialProperties }: PropertyTableProps)
               <button
                 onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
                 disabled={displayPage === totalPages}
-                className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-40 disabled:hover:bg-transparent transition-colors text-gray-500"
+                className="btn-fill btn-ink flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink disabled:opacity-40"
                 aria-label="Next page"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -305,13 +284,13 @@ export default function PropertyTable({ initialProperties }: PropertyTableProps)
           {}
           <div 
             onClick={() => setDeletingProperty(null)}
-            className="fixed inset-0 bg-charcoal/40 backdrop-blur-sm transition-opacity duration-300 animate-fade-in"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 animate-fade-in"
           />
           
           {}
-          <div className="relative bg-white rounded-3xl overflow-hidden max-w-md w-full p-6 sm:p-8 shadow-2xl border border-gray-100 animate-slide-up transition-all z-10">
+          <div className="relative bg-paper rounded-2xl overflow-hidden max-w-md w-full p-6 sm:p-8 border border-line animate-slide-up transition-all z-10">
             {}
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-500 mb-6">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 mb-6">
               <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
@@ -319,9 +298,9 @@ export default function PropertyTable({ initialProperties }: PropertyTableProps)
 
             {}
             <div className="text-center mb-8">
-              <h3 className="text-xl font-bold text-charcoal mb-2">Delete Property?</h3>
-              <p className="text-gray-500 text-sm leading-relaxed">
-                Are you sure you want to permanently delete <span className="font-bold text-charcoal">{deletingProperty.title}</span>? This action is permanent and cannot be undone.
+              <h3 className="text-xl font-medium text-ink mb-2">Delete Property?</h3>
+              <p className="text-muted text-sm leading-relaxed">
+                Are you sure you want to permanently delete <span className="font-medium text-ink">{deletingProperty.title}</span>? This action is permanent and cannot be undone.
               </p>
             </div>
 
@@ -330,14 +309,14 @@ export default function PropertyTable({ initialProperties }: PropertyTableProps)
               <button
                 type="button"
                 onClick={() => setDeletingProperty(null)}
-                className="flex-1 px-5 py-3 border border-gray-200 text-charcoal hover:bg-gray-50 rounded-xl text-sm font-bold transition-all text-center"
+                className="btn-fill btn-ink h-12 flex-1 border border-line px-5 text-center text-sm font-medium text-ink"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={confirmDelete}
-                className="flex-1 px-5 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-red-200 transition-all text-center"
+                className="h-12 flex-1 rounded-lg bg-red-600 px-5 text-center text-sm font-medium text-white transition-colors hover:bg-red-700"
               >
                 Confirm Delete
               </button>

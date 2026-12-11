@@ -5,12 +5,12 @@ import { deletePaymentAction, recordPaymentAction, type PaymentFormState } from 
 import type { Payment } from '@/lib/payments';
 
 const input =
-  'mt-1.5 w-full rounded-[3px] border border-gray-200 bg-white px-3 py-2.5 text-sm text-charcoal focus:border-brand focus:outline-none';
-const label = 'block text-xs font-bold uppercase tracking-wider text-gray-500';
+  'mt-2 w-full border border-line bg-paper px-4 py-3 text-[15px] font-normal text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none';
+const label = 'block text-sm font-medium text-ink';
 const money = (n: number) => `₦${Math.round(n).toLocaleString('en-US')}`;
 
 function FieldError({ msg }: { msg?: string }) {
-  return msg ? <span className="mt-1 block normal-case tracking-normal text-red-600">{msg}</span> : null;
+  return msg ? <span className="mt-1 block text-red-600 dark:text-red-400">{msg}</span> : null;
 }
 
 export default function AdminPaymentsClient({
@@ -38,8 +38,8 @@ export default function AdminPaymentsClient({
   return (
     <div>
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-charcoal">Payments</h1>
-        <p className="mt-1 text-sm text-gray-500">
+        <h2 className="text-3xl font-medium tracking-[-0.02em]">Payments</h2>
+        <p className="mt-3 text-muted">
           Record what clients pay. It shows on the client&rsquo;s dashboard and counts towards their realtor&rsquo;s sales.
         </p>
       </div>
@@ -47,11 +47,11 @@ export default function AdminPaymentsClient({
       <form
         key={state.success ?? 'form'}
         action={action}
-        className="mb-10 grid gap-4 rounded-xl border border-gray-100 bg-white p-6 shadow-sm md:grid-cols-2"
+        className="mb-10 grid gap-4 rounded-xl border border-line bg-paper p-6 md:grid-cols-2"
       >
-        {state.error && <p className="rounded-lg bg-red-50 px-4 py-3 text-sm font-bold text-red-600 md:col-span-2">{state.error}</p>}
+        {state.error && <p className="rounded-lg bg-red-500/10 px-4 py-3 text-sm font-medium text-red-600 dark:text-red-400 md:col-span-2">{state.error}</p>}
         {state.success && (
-          <p className="rounded-lg bg-green-50 px-4 py-3 text-sm font-bold text-green-700 md:col-span-2">{state.success}</p>
+          <p className="rounded-lg bg-green-500/10 px-4 py-3 text-sm font-medium text-green-700 dark:text-green-400 md:col-span-2">{state.success}</p>
         )}
         <label className={label}>
           Client account email
@@ -83,33 +83,33 @@ export default function AdminPaymentsClient({
           <FieldError msg={f.paidAt} />
         </label>
         <label className={label}>
-          Reference <span className="normal-case tracking-normal text-gray-400">(optional)</span>
+          Reference <span className=" text-muted">(optional)</span>
           <input name="reference" defaultValue={v.reference} className={input} placeholder="Bank transfer ref, receipt no." />
         </label>
         <label className={label}>
-          Note <span className="normal-case tracking-normal text-gray-400">(optional)</span>
+          Note <span className=" text-muted">(optional)</span>
           <input name="note" defaultValue={v.note} className={input} placeholder="e.g. Deposit, 2nd instalment" />
         </label>
         <div className="md:col-span-2">
           <button
             type="submit"
             disabled={pending}
-            className="rounded-[3px] bg-brand px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand/20 transition-all hover:bg-brand-hover disabled:opacity-60"
+            className="rounded-lg bg-brand px-6 py-3 text-sm font-medium text-on-brand btn-fill btn-brand disabled:opacity-60"
           >
             {pending ? 'Recording…' : 'Record payment'}
           </button>
         </div>
       </form>
 
-      <h2 className="mb-3 text-lg font-bold text-charcoal">Recent payments</h2>
+      <h3 className="mb-3 text-lg font-medium text-ink">Recent payments</h3>
       {payments.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-gray-200 bg-white px-6 py-10 text-center text-sm text-gray-500">
+        <p className="rounded-xl border border-dashed border-line bg-paper px-6 py-10 text-center text-sm text-muted">
           No payments recorded yet.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-xl border border-line bg-paper">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
+            <thead className="bg-panel text-xs text-muted">
               <tr>
                 <th className="px-4 py-3">Date</th>
                 <th className="px-4 py-3">Client</th>
@@ -123,21 +123,21 @@ export default function AdminPaymentsClient({
             </thead>
             <tbody>
               {payments.map((p) => (
-                <tr key={p.id} className="border-t border-gray-100">
+                <tr key={p.id} className="border-t border-line">
                   <td className="px-4 py-3 tabular-nums">{p.paidAt}</td>
                   <td className="px-4 py-3">
-                    <p className="font-medium text-charcoal">{p.userName}</p>
-                    <p className="text-xs text-gray-500">{p.userEmail}</p>
+                    <p className="font-medium text-ink">{p.userName}</p>
+                    <p className="text-xs text-muted">{p.userEmail}</p>
                   </td>
                   <td className="px-4 py-3">{p.propertyTitle}</td>
-                  <td className="px-4 py-3 text-gray-500">{[p.reference, p.note].filter(Boolean).join(' · ') || '—'}</td>
+                  <td className="px-4 py-3 text-muted">{[p.reference, p.note].filter(Boolean).join(' · ') || '—'}</td>
                   <td className="px-4 py-3 text-right font-medium tabular-nums">{money(p.amount)}</td>
                   <td className="px-4 py-3 text-right">
                     <button
                       type="button"
                       disabled={deleting}
                       onClick={() => remove(p)}
-                      className="text-xs font-bold text-red-600 hover:underline disabled:opacity-50"
+                      className="text-xs font-medium text-red-600 dark:text-red-400 hover:underline disabled:opacity-50"
                     >
                       Delete
                     </button>
